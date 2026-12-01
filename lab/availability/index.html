@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cascading availability · Kanna Thirunarayanan</title>
+  <meta name="description" content="Why matching a user-facing availability target at every downstream API can leave the request path short.">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="availability.css">
+</head>
+<body>
+  <main class="demo">
+    <a href="../../">Kanna Thirunarayanan</a>
+    <h1>Cascading availability</h1>
+    <p>Giving each downstream API the same 99.5% availability target as the user-facing API can leave the overall request path short. A single required call can consume the full 0.5% failure budget, while the BFF and the other calls have their own ways to fail.</p>
+    <section aria-labelledby="campaign-example">
+      <h2 id="campaign-example">Hypothetical example: updating a campaign</h2>
+      <p>A customer edits an ad campaign on the website. The backend-for-frontend (BFF) chooses which internal APIs to call based on the campaign type. For CampaignType-A, assume both writes and the final read are required for a successful response.</p>
+      <figure class="request-flow">
+        <figcaption>CampaignType-A update request path</figcaption>
+        <ol>
+          <li><strong>Customer-facing website</strong><span>Sends the campaign update to the BFF.</span></li>
+          <li><strong>Campaign BFF</strong><span>Selects the CampaignType-A workflow and makes the following calls.</span></li>
+          <li><strong>Service A · Write</strong><span>Updates the campaign entity.</span></li>
+          <li><strong>Service B · Write</strong><span>Updates the bid settings.</span></li>
+          <li><strong>Service A · Read</strong><span>After both writes succeed, fetches the updated campaign.</span></li>
+          <li><strong>Campaign BFF</strong><span>Builds the response and returns it to the website.</span></li>
+        </ol>
+      </figure>
+      <h3>Why matching the BFF’s SLA falls short</h3>
+      <p>Imagine that each of the three downstream operations fails on a different 0.5% of eligible requests. Each operation meets a 99.5% target, yet 1.5% of requests fail across the path, leaving the BFF at 98.5% availability even if its own code and infrastructure never fail. Overlapping failures would change the result. The individual targets alone give you no guarantee that the path meets 99.5%.</p>
+      <h3>Allocate the 0.5% failure budget</h3>
+      <p>For this example, measure the 99.5% SLA at the BFF. For every 100,000 eligible CampaignType-A update requests in the measurement window, the BFF can fail up to 500. If it reserves 100 failures for its own code and infrastructure, the three downstream operations share the remaining 400.</p>
+      <table>
+        <caption>Example allocation with an equal downstream split</caption>
+        <thead><tr><th scope="col">Component or operation</th><th scope="col">Failure budget</th><th scope="col">Availability target</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">BFF itself</th><td>0.100%</td><td>99.900%</td></tr>
+          <tr><th scope="row">Service A · Campaign write</th><td>0.133%</td><td>99.867%</td></tr>
+          <tr><th scope="row">Service B · Bid settings write</th><td>0.133%</td><td>99.867%</td></tr>
+          <tr><th scope="row">Service A · Campaign read</th><td>0.133%</td><td>99.867%</td></tr>
+        </tbody>
+      </table>
+      <p>This is a conservative allocation. The budgets add up to at most 0.5% even if the same outage affects both Service A operations. Agree with each team on the same measurement window and how to count operation failures or timeouts that prevent a successful BFF response. The denominator here is eligible CampaignType-A requests. If the final read has a fallback that still produces a successful response, budget only for read failures that also defeat the fallback.</p>
+    </section>
+    <section aria-labelledby="discussion">
+      <h2 id="discussion">What to ask downstream teams</h2>
+      <p>Agree on the workflow and measurement window first. Then ask each team for a target on the specific operation the BFF depends on. A service-wide average can hide a weaker endpoint, and an SLA that counts only downstream errors can miss timeouts that users experience as failures.</p>
+      <p>Use request traces and incident data to check the allocation. If the BFF’s SLA covers multiple campaign types, look at each request path and its share of eligible traffic. Decide whether each path needs its own objective as well.</p>
+    </section>
+  </main>
+</body>
+</html>
