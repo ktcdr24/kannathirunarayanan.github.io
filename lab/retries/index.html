@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What do retries cost? · Kanna Thirunarayanan</title>
+  <meta name="description" content="Explore the tradeoff between successful requests and extra traffic when clients retry failures.">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="demo.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <main class="demo">
+    <a href="../../">Kanna Thirunarayanan</a>
+    <h1>What do retries cost?</h1>
+    <p>When a request fails, trying again can help it succeed. Every retry also adds traffic. Change the failure rate or retry limit to see the tradeoff across 1,000 original requests.</p>
+    <noscript><p>Enable JavaScript to use the calculator.</p></noscript>
+    <form id="retry-form" hidden>
+      <div>
+        <label for="failure">Chance an attempt fails</label>
+        <output id="failure-value" for="failure">50%</output>
+        <input id="failure" type="range" min="0" max="100" value="50">
+      </div>
+      <div>
+        <label for="retry-limit">Maximum retries per request</label>
+        <output id="retry-value" for="retry-limit">2</output>
+        <input id="retry-limit" type="range" min="0" max="5" value="2">
+      </div>
+    </form>
+    <table id="results" hidden>
+      <caption>Expected results per 1,000 original requests</caption>
+      <thead>
+        <tr><th scope="col">Metric</th><th scope="col">No retries</th><th scope="col">With retries</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Requests that succeed</th><td id="baseline-success"></td><td id="retry-success"></td></tr>
+        <tr><th scope="row">Total attempts</th><td>1,000</td><td id="retry-attempts"></td></tr>
+      </tbody>
+    </table>
+    <section aria-labelledby="model">
+      <h2 id="model">How the model works</h2>
+      <p>Each attempt has the same independent chance of failure. A second attempt happens only if the first fails, and a third happens only if both fail. At a 50% failure rate, about 500 of 1,000 requests reach the second attempt and 250 reach the third.</p>
+      <p>The model holds failure rates constant as traffic rises. During a real overload, extra traffic can increase failures, so the recovery shown here can be optimistic.</p>
+    </section>
+  </main>
+</body>
+</html>

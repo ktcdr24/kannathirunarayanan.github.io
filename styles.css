@@ -110,3 +110,25 @@ nav a:focus-visible {
     width: 8rem;
   }
 }
+
+.selected-work {
+  padding-block: 2rem;
+  max-width: 43rem;
+}
+
+.selected-work h2 {
+  margin: 0 0 1rem;
+}
+
+.selected-work h3 {
+  margin: 0;
+}
+
+.selected-work p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+a {
+  color: var(--accent);
+}

@@ -1,0 +1,60 @@
+.demo {
+  max-width: 46rem;
+  padding-block: 3rem;
+}
+
+.demo h1 {
+  margin-top: 1rem;
+}
+
+.demo p {
+  max-width: 62ch;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.demo form {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.demo form div + div {
+  margin-top: 1.25rem;
+}
+
+.demo label {
+  font-weight: 650;
+}
+
+.demo output {
+  margin-left: 0.5rem;
+  color: var(--accent);
+}
+
+.demo input {
+  display: block;
+  width: 100%;
+  min-height: 2rem;
+  accent-color: var(--accent);
+}
+
+.demo table {
+  width: 100%;
+  margin-block: 2rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo caption {
+  margin-bottom: 0.5rem;
+  text-align: left;
+  font-weight: 650;
+}
+
+.demo th,
+.demo td {
+  padding: 0.6rem 0.4rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
