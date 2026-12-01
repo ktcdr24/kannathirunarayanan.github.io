@@ -1,13 +1,13 @@
+# kannathirunarayanan.dev
 
-## Overview
-This is a respository for a personal blog built using Gatsby SSO. This site is hosted using GitHub pages. 
+A static personal homepage built with HTML and CSS.
 
-Use `master` branch for pushing the code. Use `gh-pages` branch for pushing the built artiacts for the static site. 
+## Preview locally
 
-For local development, run `npm run develop`. For deploying the changes run `npm run deploy`. 
+Open `index.html` in a browser, or run `python3 -m http.server 8000` from the repository root and visit <http://localhost:8000>.
 
-This gatsby website uses [Gatsby Theme Serial Programmer theme](https://github.com/sharadcodes/gatsby-theme-serial-programmer).
+## GitHub Pages
 
-## References 
-* Gatsby reference - https://www.gatsbyjs.com/docs
-* Tutorial for local development - https://www.gatsbyjs.com/docs/how-to/local-development/
+After merging the static homepage into `master`, open **Settings → Pages** in GitHub. Under **Build and deployment**, choose **Deploy from a branch**, then select `master` and `/ (root)`. The previous setup used the `gh-pages` branch.
+
+The root `CNAME` declares `kannathirunarayanan.dev`. The root `.nojekyll` tells GitHub Pages to serve the static files directly.
