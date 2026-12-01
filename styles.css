@@ -220,3 +220,18 @@ a {
 .demo form div + div {
   margin-top: 1.25rem;
 }
+
+.related-note {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.related-note h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.related-note p {
+  margin: 0.5rem 0 0;
+}

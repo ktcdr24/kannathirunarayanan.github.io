@@ -68,6 +68,10 @@
       <p>Agree on the workflow and measurement window first. Then ask each team for a target on the specific operation the BFF depends on. A service-wide average can hide a weaker endpoint, and an SLA that counts only downstream errors can miss timeouts that users experience as failures.</p>
       <p>Use request traces and incident data to check the allocation. If the BFF’s SLA covers multiple campaign types, look at each request path and its share of eligible traffic. Decide whether each path needs its own objective as well.</p>
     </section>
+    <aside class="related-note" aria-labelledby="related-note">
+      <h2 id="related-note">Related reading</h2>
+      <p>Explore <a href="../retries/">what retries cost</a> to see how retrying can recover failed requests while increasing downstream traffic.</p>
+    </aside>
   </main>
 </body>
 </html>
