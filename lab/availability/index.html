@@ -13,24 +13,44 @@
     <a href="../../">Kanna Thirunarayanan</a>
     <h1>Cascading availability</h1>
     <p>Giving each downstream API the same 99.5% availability target as the user-facing API can leave the overall request path short. A single required call can consume the full 0.5% failure budget, while the BFF and the other calls have their own ways to fail.</p>
+    <figure class="availability-comparison">
+      <div class="comparison-values">
+        <div><strong>99.5%</strong><span>Per downstream operation</span></div>
+        <span class="comparison-arrow" aria-hidden="true">→</span>
+        <div><strong>98.5%</strong><span>For the full workflow</span></div>
+      </div>
+      <figcaption>Hypothetical result when three required operations fail on different requests and the BFF has no additional failures.</figcaption>
+    </figure>
     <section aria-labelledby="campaign-example">
       <h2 id="campaign-example">Hypothetical example: updating a campaign</h2>
       <p>A customer edits an ad campaign on the website. The backend-for-frontend (BFF) chooses which internal APIs to call based on the campaign type. For CampaignType-A, assume both writes and the final read are required for a successful response.</p>
       <figure class="request-flow">
         <figcaption>CampaignType-A update request path</figcaption>
+        <div class="lane-headings" aria-hidden="true">
+          <span>Website</span><span>BFF</span><span>Service A</span><span>Service B</span>
+        </div>
         <ol>
-          <li><strong>Customer-facing website</strong><span>Sends the campaign update to the BFF.</span></li>
-          <li><strong>Campaign BFF</strong><span>Selects the CampaignType-A workflow and makes the following calls.</span></li>
-          <li><strong>Service A · Write</strong><span>Updates the campaign entity.</span></li>
-          <li><strong>Service B · Write</strong><span>Updates the bid settings.</span></li>
-          <li><strong>Service A · Read</strong><span>After both writes succeed, fetches the updated campaign.</span></li>
-          <li><strong>Campaign BFF</strong><span>Builds the response and returns it to the website.</span></li>
+          <li class="website-call"><div class="flow-message"><span class="flow-route">Website → BFF</span><strong>Submit campaign update</strong><span class="message-line" aria-hidden="true"></span></div></li>
+          <li class="service-a-call"><div class="flow-message"><span class="flow-route">BFF → Service A</span><strong>Write campaign entity</strong><span class="message-line" aria-hidden="true"></span></div></li>
+          <li class="service-b-call"><div class="flow-message"><span class="flow-route">BFF → Service B</span><strong>Write bid settings</strong><span class="message-line" aria-hidden="true"></span></div></li>
+          <li class="service-a-call final-read"><div class="flow-message"><span class="flow-route">BFF → Service A</span><strong>Read updated campaign</strong><small>After both writes succeed</small><span class="message-line" aria-hidden="true"></span></div></li>
+          <li class="website-call response"><div class="flow-message"><span class="flow-route">BFF → Website</span><strong>Return updated campaign</strong><span class="message-line" aria-hidden="true"></span></div></li>
         </ol>
       </figure>
       <h3>Why matching the BFF’s SLA falls short</h3>
       <p>Imagine that each of the three downstream operations fails on a different 0.5% of eligible requests. Each operation meets a 99.5% target, yet 1.5% of requests fail across the path, leaving the BFF at 98.5% availability even if its own code and infrastructure never fail. Overlapping failures would change the result. The individual targets alone give you no guarantee that the path meets 99.5%.</p>
       <h3>Allocate the 0.5% failure budget</h3>
       <p>For this example, measure the 99.5% SLA at the BFF. For every 100,000 eligible CampaignType-A update requests in the measurement window, the BFF can fail up to 500. If it reserves 100 failures for its own code and infrastructure, the three downstream operations share the remaining 400.</p>
+      <figure class="failure-budget">
+        <figcaption>How the 0.5% budget is divided</figcaption>
+        <div class="budget-bar" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <ul class="budget-key">
+          <li>BFF · 20%</li>
+          <li>A write · 26⅔%</li>
+          <li>B write · 26⅔%</li>
+          <li>A read · 26⅔%</li>
+        </ul>
+      </figure>
       <table>
         <caption>Example allocation with an equal downstream split</caption>
         <thead><tr><th scope="col">Component or operation</th><th scope="col">Failure budget</th><th scope="col">Availability target</th></tr></thead>

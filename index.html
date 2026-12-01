@@ -9,25 +9,37 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main>
+  <main class="home">
     <div class="intro">
-      <img class="portrait" src="assets/kanna.jpeg" alt="" width="460" height="460">
       <div>
         <p class="role">Software engineer</p>
-        <h1>Kanna<br>Thirunarayanan</h1>
+        <h1>Kanna Thirunarayanan</h1>
         <p class="bio">I’m interested in how software works at scale and what makes it easier to build, debug, and maintain.</p>
         <nav aria-label="Find me online">
           <a class="primary" href="https://github.com/ktcdr24">GitHub</a>
           <a href="https://www.linkedin.com/in/kanap008/">LinkedIn</a>
         </nav>
       </div>
+      <img class="portrait" src="assets/kanna.jpeg" alt="" width="460" height="460">
     </div>
     <section class="engineering-notes" aria-labelledby="engineering-notes">
       <h2 id="engineering-notes">Engineering notes</h2>
-      <h3><a href="lab/retries/">What do retries cost?</a></h3>
-      <p>A browser demo that compares how many requests succeed and how much extra traffic retries generate.</p>
-      <h3><a href="lab/availability/">Cascading availability</a></h3>
-      <p>Why matching downstream SLAs can still leave a user-facing API short of its availability target.</p>
+      <article class="featured-note">
+        <div>
+          <h3><a href="lab/availability/">Cascading availability</a></h3>
+          <p>Why matching downstream SLAs can still leave a user-facing API short of its availability target.</p>
+        </div>
+        <div class="path-preview" aria-hidden="true">
+          <span>Website</span><span class="preview-arrow">→</span><span>BFF</span><span class="preview-arrow">→</span><span>Services</span>
+        </div>
+      </article>
+      <article class="note-row">
+        <div>
+          <h3><a href="lab/retries/">What do retries cost?</a></h3>
+          <p>Compare expected request successes and the extra traffic retries generate.</p>
+        </div>
+        <span class="note-kind">Interactive demo</span>
+      </article>
     </section>
   </main>
 </body>
