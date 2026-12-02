@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fast Reads or Fresh Data? · Kanna Thirunarayanan</title>
+  <meta name="description" content="A hypothetical dashboard compares on-demand aggregation, caching, and precomputation across latency, freshness, and refresh work.">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="article.css">
+</head>
+<body>
+  <main class="demo">
+    <a href="../../">Kanna Thirunarayanan</a>
+    <article>
+      <h1>Fast Reads or Fresh Data?</h1>
+      <p>A dashboard can get much faster on average while its slowest requests take just as long. Before choosing between caching and precomputation, decide how fresh the results need to be and how many users can tolerate a slow response.</p>
+
+      <section aria-labelledby="dashboard">
+        <h2 id="dashboard">A hypothetical reporting dashboard</h2>
+        <p>Imagine a dashboard that groups events by date and category. It has 500 possible filter combinations, but users return to a handful much more often than the rest. Most views can show data up to 15 minutes old. A recent-activity panel needs data as soon as it’s available to query.</p>
+        <p>Suppose aggregating raw events takes 2.4 seconds and reading a prepared result takes 0.2 seconds. The team wants 99% of requests to finish within 1.5 seconds.</p>
+        <ul>
+          <li><strong>Compute on demand.</strong> Every request aggregates the events available at query time. The work happens on the request path.</li>
+          <li><strong>Precompute every combination.</strong> Refresh all 500 summaries on a schedule. Reads are fast, and the system still refreshes summaries that may go unread.</li>
+          <li><strong>Cache on access.</strong> Save a computed result for 15 minutes. The first request after expiry pays for another raw aggregation.</li>
+          <li><strong>Precompute the most popular combinations.</strong> Refresh the top 120 and aggregate the rest on demand. Keep recent activity on the live path.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="results">
+        <h2 id="results">Where the average misleads</h2>
+        <table>
+          <caption>Synthetic estimates at 60 requests per minute</caption>
+          <thead>
+            <tr><th scope="col">Strategy</th><th scope="col">Average</th><th scope="col">p99</th><th scope="col">Recomputes per hour</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">On demand</th><td>2.40 s</td><td>2.4 s</td><td>3,600</td></tr>
+            <tr><th scope="row">Precompute all</th><td>0.20 s</td><td>0.2 s</td><td>2,000</td></tr>
+            <tr><th scope="row">Cache on access</th><td>0.71 s</td><td>2.4 s</td><td>≈827</td></tr>
+            <tr><th scope="row">Precompute top 120</th><td>0.66 s</td><td>2.4 s</td><td>≈1,236</td></tr>
+          </tbody>
+        </table>
+        <p>The hybrid serves about 79% of reads from prepared results. That brings average latency below a second, but roughly one in five reads still takes 2.4 seconds. Caching has a similar profile. Both miss the 1.5-second p99 target. In this model, serving at least 99% of requests from the fast path would meet that target. Making uncached queries faster could meet it too.</p>
+        <p>Count the work on both paths. The hybrid refreshes 120 summaries four times an hour, for 480 scheduled recomputes. Its remaining reads add about 756 on-demand aggregations per hour. Caching does less total aggregation in this workload, while the hybrid can schedule refreshes ahead of popular reads. Each count treats a raw aggregation as one unit of work. Actual compute cost depends on the size and complexity of each query.</p>
+      </section>
+
+      <section aria-labelledby="decision">
+        <h2 id="decision">What I’d measure before choosing</h2>
+        <p>Replay the same request mix against each strategy at the same data volume. Compare cache hits, misses, and live queries separately, then report p99 for the whole dashboard. Test cold starts, refresh delays, and changes in which filters are popular. A 15-minute schedule is useful only if you also know how late or incomplete a refresh can be.</p>
+        <p>If the p99 and freshness requirements are firm, the table leaves one candidate for the historical views in this example: precompute all of them, assuming the refresh and storage costs fit. Keep recent activity on demand and measure it separately. If the budget rules out precomputing everything, measure whether faster live queries or a larger prepared set can close the gap. For a hybrid, use the same aggregation definition on both paths and check that both produce the same answer for the same underlying data.</p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>
